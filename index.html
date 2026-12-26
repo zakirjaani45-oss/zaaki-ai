@@ -5,72 +5,158 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZAAKi AI - Your Intelligent Assistant</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#090d18;color:#f4f7ff;
- font-family:Arial,sans-serif;min-height:100vh;
+ margin:0;
+ background:#090d18;
+ color:#f4f7ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
 }
+
 header{
- height:65px;border-bottom:1px solid #202b40;
- display:flex;align-items:center;justify-content:space-between;
+ height:65px;
+ border-bottom:1px solid #202b40;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
  padding:0 22px;
 }
-.logo{font-size:25px;font-weight:800;letter-spacing:1px}
+
+.logo{
+ font-size:25px;
+ font-weight:800;
+ letter-spacing:1px;
+}
+
 .logo span{color:#39aaff}
+
 button{cursor:pointer}
+
 .login{
- background:#172b43;color:white;border:1px solid #315274;
- padding:10px 17px;border-radius:10px
+ background:#172b43;
+ color:white;
+ border:1px solid #315274;
+ padding:10px 17px;
+ border-radius:10px;
 }
+
 main{
- max-width:850px;margin:90px auto 30px;
- padding:20px;text-align:center
+ max-width:850px;
+ margin:90px auto 30px;
+ padding:20px;
+ text-align:center;
 }
-h1{font-size:clamp(32px,6vw,52px);margin-bottom:12px}
+
+h1{
+ font-size:clamp(32px,6vw,52px);
+ margin-bottom:12px;
+}
+
 h1 span{color:#36a9ff}
-.subtitle{color:#9baac2;line-height:1.7}
+
+.subtitle{
+ color:#9baac2;
+ line-height:1.7;
+}
+
 .tools{
- display:flex;justify-content:center;flex-wrap:wrap;
- gap:10px;margin:30px 0
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:10px;
+ margin:30px 0;
 }
+
 .tool{
- border:1px solid #263851;background:#111c2d;
- border-radius:12px;padding:12px 17px;color:#dceaff
+ border:1px solid #263851;
+ background:#111c2d;
+ border-radius:12px;
+ padding:12px 17px;
+ color:#dceaff;
 }
+
 .chat{
- background:#111a2a;border:1px solid #2b3d58;
- border-radius:18px;padding:15px;text-align:left;
+ background:#111a2a;
+ border:1px solid #2b3d58;
+ border-radius:18px;
+ padding:15px;
+ text-align:left;
 }
+
 textarea{
- width:100%;height:90px;background:transparent;
- border:0;outline:none;color:white;font-size:16px;
- resize:vertical
+ width:100%;
+ height:90px;
+ background:transparent;
+ border:0;
+ outline:none;
+ color:white;
+ font-size:16px;
+ resize:vertical;
 }
+
 .actions{
- display:flex;align-items:center;justify-content:space-between;
- gap:10px;flex-wrap:wrap
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
 }
+
 .send{
- background:#1689ed;border:0;color:white;
- padding:12px 24px;border-radius:11px;font-weight:bold
+ background:#1689ed;
+ border:0;
+ color:white;
+ padding:12px 24px;
+ border-radius:11px;
+ font-weight:bold;
 }
+
+.send:disabled{
+ opacity:0.5;
+ cursor:not-allowed;
+}
+
 .upload{color:#a9bfd9}
-#status{color:#8dbde9;font-size:13px;margin-top:15px}
-footer{text-align:center;color:#687c99;margin:70px 10px 25px;font-size:12px}
+
+#status{
+ color:#8dbde9;
+ font-size:14px;
+ margin-top:20px;
+ line-height:1.8;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+
+footer{
+ text-align:center;
+ color:#687c99;
+ margin:70px 10px 25px;
+ font-size:12px;
+}
+
 @media(max-width:600px){
  main{margin-top:65px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
  <div class="logo">ZAAKi<span> AI</span></div>
- <button class="login" onclick="alert('Account system coming soon!')">Sign in</button>
+ <button class="login" onclick="alert('Account system coming soon!')">
+ Sign in
+ </button>
 </header>
 
 <main>
+
  <h1>Meet your <span>AI Assistant.</span></h1>
+
  <p class="subtitle">
  One AI. Every Possibility.<br>
  Ask anything, explore ideas and create something amazing.
@@ -85,66 +171,113 @@ footer{text-align:center;color:#687c99;margin:70px 10px 25px;font-size:12px}
  </div>
 
  <div class="chat">
-  <textarea id="prompt" placeholder="Ask ZAAKi AI anything..."></textarea>
+
+  <textarea id="prompt"
+   placeholder="Ask ZAAKi AI anything..."></textarea>
+
   <div class="actions">
+
    <label class="upload">
     + Upload image
     <input type="file" accept="image/*" hidden
      onchange="document.getElementById('status').textContent='Image selected: '+this.files[0].name">
    </label>
-   <button class="send" onclick="sendMessage()">Send ↑</button>
+
+   <button class="send" onclick="sendMessage()">
+    Send ↑
+   </button>
+
   </div>
  </div>
- <p id="status">Welcome to ZAAKi AI. Your journey starts here.</p>
+
+ <p id="status">
+ Welcome to ZAAKi AI. Your journey starts here.
+ </p>
+
 </main>
 
-<footer>© 2026 ZAAKi AI. All rights reserved.</footer>
+<footer>
+ © 2026 ZAAKi AI. All rights reserved.
+</footer>
 
 <script>
 
+// YOUR CLOUDFLARE WORKER API URL
+const API_URL = "https://zaaki-ai-brain-405e.zakirjaan811.workers.dev/";
+
 async function sendMessage() {
-  const prompt = document.getElementById("prompt");
-  const status = document.getElementById("status");
-  const message = prompt.value.trim();
 
-  if (!message) {
-    status.textContent = "Please enter a message.";
-    return;
+ const prompt = document.getElementById("prompt");
+ const status = document.getElementById("status");
+ const button = document.querySelector(".send");
+
+ const message = prompt.value.trim();
+
+ if (!message) {
+  status.textContent = "Please enter a message.";
+  return;
+ }
+
+ status.textContent = "ZAAKi AI is thinking...";
+ button.disabled = true;
+ button.textContent = "Thinking...";
+
+ try {
+
+  const response = await fetch(API_URL, {
+
+   method: "POST",
+
+   headers: {
+    "Content-Type": "application/json"
+   },
+
+   body: JSON.stringify({
+    message: message
+   })
+
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+   throw new Error(data.error || "AI request failed");
   }
 
-  status.textContent = "ZAAKi AI is thinking...";
-
-  const button = document.querySelector(".send");
-  button.disabled = true;
-
-  try {
-    const response = await fetch(
-      const API_URL = "https://zaaki-ai-brain-405e.zakirjaan811.workers.dev/";
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ message })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "AI request failed");
-    }
-
-    status.textContent = "ZAAKi AI: " + data.reply;
-    prompt.value = "";
-
-  } catch (error) {
-    status.textContent = "Error: " + error.message;
-  } finally {
-    button.disabled = false;
+  if (!data.reply) {
+   throw new Error("No AI response received");
   }
+
+  status.textContent = "ZAAKi AI:\n\n" + data.reply;
+
+  prompt.value = "";
+
+ } catch (error) {
+
+  console.error(error);
+
+  status.textContent =
+   "Error: " + error.message +
+   "\n\nPlease check your internet or API connection.";
+
+ } finally {
+
+  button.disabled = false;
+  button.textContent = "Send ↑";
+
+ }
+
 }
- 
+
+// Send message using Enter key
+document.getElementById("prompt").addEventListener("keydown", function(e) {
+ if (e.key === "Enter" && !e.shiftKey) {
+  e.preventDefault();
+  sendMessage();
+ }
+});
+
 </script>
+
 </body>
 </html>
