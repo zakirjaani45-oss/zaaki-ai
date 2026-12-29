@@ -1,486 +1,4 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090d18">
-<title>ZAAKi AI</title>
-
-<style>
-:root{
-  --bg:#090d18;
-  --panel:#101725;
-  --sidebar:#0d1421;
-  --surface:#172337;
-  --surface2:#1d2a40;
-  --border:#29374d;
-  --text:#f4f7ff;
-  --muted:#96a5bc;
-  --accent:#1689ed;
-  --user:#164d79;
-  --shadow:0 15px 45px rgba(0,0,0,.2);
-}
-body.light{
-  --bg:#f7f8fc;
-  --panel:#ffffff;
-  --sidebar:#f0f2f7;
-  --surface:#ffffff;
-  --surface2:#e9edf5;
-  --border:#dce2ec;
-  --text:#172033;
-  --muted:#65738a;
-  --accent:#1677d2;
-  --user:#dceeff;
-  --shadow:0 12px 35px rgba(20,35,60,.08);
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-  transition:background .2s,color .2s;
-}
-button{cursor:pointer;font:inherit}
-button:focus-visible,textarea:focus-visible{
-  outline:2px solid var(--accent);
-  outline-offset:3px;
-}
-header{
-  height:64px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 18px;
-  background:var(--panel);
-  position:sticky;
-  top:0;
-  z-index:5;
-}
-.header-left,.header-right{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-.logo{font-size:23px;font-weight:800;letter-spacing:-1px}
-.logo span{color:var(--accent)}
-.icon-btn{
-  width:40px;height:40px;
-  display:grid;place-items:center;
-  border:1px solid var(--border);
-  border-radius:11px;
-  background:var(--surface);
-  color:var(--text);
-  font-size:19px;
-}
-.icon-btn:hover,.tool:hover,.history-open:hover{
-  background:var(--surface2);
-}
-.layout{
-  display:flex;
-  min-height:calc(100vh - 64px);
-}
-.sidebar{
-  width:265px;
-  background:var(--sidebar);
-  border-right:1px solid var(--border);
-  padding:16px 13px;
-  flex-shrink:0;
-  display:flex;
-  flex-direction:column;
-  transition:width .2s;
-}
-.sidebar.hidden{display:none}
-.newchat{
-  width:100%;
-  padding:13px;
-  background:var(--accent);
-  color:white;
-  border:0;
-  border-radius:11px;
-  font-weight:700;
-  text-align:left;
-}
-.history-title{
-  color:var(--muted);
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:1px;
-  margin:25px 7px 12px;
-}
-#historyList{overflow-y:auto}
-.history-item{
-  display:flex;
-  align-items:center;
-  gap:5px;
-  margin:6px 0;
-}
-.history-open{
-  flex:1;min-width:0;
-  text-align:left;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  background:transparent;
-  color:var(--text);
-  border:1px solid transparent;
-  padding:11px;
-  border-radius:9px;
-  font-size:13px;
-}
-.delete{
-  background:transparent;
-  color:var(--muted);
-  border:0;
-  padding:9px;
-  border-radius:8px;
-  font-size:18px;
-}
-.delete:hover{background:#552c39;color:#ffb4c0}
-.sidebar-bottom{
-  margin-top:auto;
-  padding-top:15px;
-  border-top:1px solid var(--border);
-}
-.settings-open{
-  width:100%;
-  padding:12px;
-  border:0;
-  background:transparent;
-  color:var(--text);
-  text-align:left;
-  border-radius:10px;
-}
-.settings-open:hover{background:var(--surface2)}
-main{
-  flex:1;
-  min-width:0;
-  max-width:1000px;
-  margin:0 auto;
-  padding:30px 22px 24px;
-  display:flex;
-  flex-direction:column;
-  min-height:calc(100vh - 64px);
-}
-.welcome{text-align:center;margin:40px 0 30px}
-h1{
-  font-size:clamp(30px,5vw,46px);
-  letter-spacing:-1.5px;
-  margin:12px;
-}
-h1 span{color:var(--accent)}
-.subtitle{color:var(--muted);line-height:1.8}
-.tools{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:9px;
-  margin:25px 0;
-}
-.tool{
-  border:1px solid var(--border);
-  background:var(--surface);
-  border-radius:12px;
-  padding:11px 15px;
-  color:var(--text);
-  font-size:13px;
-}
-.messages{
-  flex:1;
-  min-height:200px;
-  display:flex;
-  flex-direction:column;
-  gap:17px;
-  padding:10px 0 25px;
-}
-.message{
-  padding:14px 16px;
-  border-radius:16px;
-  max-width:90%;
-  line-height:1.75;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  position:relative;
-}
-.user{
-  align-self:flex-end;
-  background:var(--user);
-  color:var(--text);
-}
-.ai{
-  align-self:flex-start;
-  background:var(--surface);
-  border:1px solid var(--border);
-  box-shadow:var(--shadow);
-}
-.message-content{white-space:pre-wrap}
-.message-tools{
-  display:flex;
-  gap:7px;
-  margin-top:9px;
-}
-.message-tools button{
-  border:0;
-  background:var(--surface2);
-  color:var(--muted);
-  padding:6px 10px;
-  border-radius:7px;
-  font-size:12px;
-}
-.chatbox{
-  position:sticky;
-  bottom:0;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:13px;
-  box-shadow:var(--shadow);
-}
-textarea{
-  width:100%;
-  min-height:75px;
-  max-height:200px;
-  background:transparent;
-  border:0;
-  outline:none;
-  color:var(--text);
-  font-size:16px;
-  resize:vertical;
-  font-family:inherit;
-}
-textarea::placeholder{color:var(--muted)}
-.actions{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
-}
-.action-left{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.upload{
-  color:var(--muted);
-  font-size:13px;
-  cursor:pointer;
-  padding:9px;
-  border-radius:9px;
-}
-.upload:hover{background:var(--surface2)}
-.send{
-  background:var(--accent);
-  border:0;
-  color:white;
-  padding:12px 23px;
-  border-radius:11px;
-  font-weight:700;
-}
-.send:disabled{opacity:.5;cursor:not-allowed}
-#status{
-  color:var(--muted);
-  font-size:12px;
-  white-space:pre-wrap;
-  margin:8px 3px 0;
-}
-footer{
-  text-align:center;
-  color:var(--muted);
-  padding:20px;
-  font-size:12px;
-}
-.overlay{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.5);
-  z-index:10;
-}
-.overlay.show{display:block}
-.settings-panel{
-  position:fixed;
-  right:0;top:0;
-  height:100%;
-  width:min(360px,90vw);
-  background:var(--panel);
-  border-left:1px solid var(--border);
-  z-index:11;
-  padding:23px;
-  transform:translateX(105%);
-  transition:transform .25s;
-  overflow-y:auto;
-}
-.settings-panel.show{transform:translateX(0)}
-.settings-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:25px;
-}
-.settings-header h2{font-size:21px}
-.setting-label{
-  font-size:13px;
-  color:var(--muted);
-  font-weight:700;
-  margin:22px 0 12px;
-}
-.setting-option{
-  width:100%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:13px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:11px;
-  color:var(--text);
-  margin-bottom:9px;
-}
-.setting-option.active{border-color:var(--accent)}
-.color-list{display:flex;gap:12px;flex-wrap:wrap}
-.color-dot{
-  width:34px;height:34px;
-  border-radius:50%;
-  border:3px solid transparent;
-  outline:1px solid var(--border);
-}
-.color-dot.active{outline:3px solid var(--accent)}
-
-.generated-image{
-  max-width:100%;
-  width:512px;
-  border-radius:14px;
-  margin-top:12px;
-  display:block;
-}
-.image-result{
-  align-self:flex-start;
-  max-width:100%;
-  background:var(--surface);
-  border:1px solid var(--border);
-  padding:14px;
-  border-radius:16px;
-}
-.image-download{
-  display:inline-block;
-  margin-top:12px;
-  padding:9px 14px;
-  background:var(--accent);
-  color:white;
-  text-decoration:none;
-  border-radius:9px;
-}
-
-@media(max-width:700px){
-  .sidebar{
-    position:fixed;
-    left:0;top:64px;bottom:0;
-    z-index:6;
-    width:min(280px,85vw);
-    box-shadow:var(--shadow);
-  }
-  main{padding:17px 12px;min-height:calc(100vh - 64px)}
-  .message{max-width:96%}
-  .welcome{margin:35px 0 20px}
-  .logo{font-size:21px}
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <div class="header-left">
-    <button class="icon-btn" onclick="toggleSidebar()" aria-label="Toggle sidebar">☰</button>
-    <div class="logo">ZAAKi<span> AI</span></div>
-  </div>
-  <div class="header-right">
-    <button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button>
-  </div>
-</header>
-
-<div class="layout">
-
-  <aside class="sidebar" id="sidebar">
-    <button class="newchat" onclick="newChat()">＋ &nbsp;New Chat</button>
-    <div class="history-title">YOUR CONVERSATIONS</div>
-    <div id="historyList"></div>
-    <div class="sidebar-bottom">
-      <button class="settings-open" onclick="openSettings()">⚙ &nbsp;Settings</button>
-    </div>
-  </aside>
-
-  <main>
-    <div class="welcome" id="welcome">
-      <h1>Meet your <span>AI Assistant.</span></h1>
-      <p class="subtitle">One AI. Every Possibility.<br>Ask anything and explore ideas.</p>
-      <div class="tools">
-        <div class="tool">✦ AI Chat</div>
-        <div class="tool">▧ Image Studio</div>
-        <div class="tool">Video Studio</div>
-        <div class="tool">◉ Voice AI</div>
-        <div class="tool">⌘ Coding</div>
-      </div>
-    </div>
-
-    <div class="messages" id="messages"></div>
-
-    <div class="chatbox">
-      <textarea id="prompt" placeholder="Message ZAAKi AI..."></textarea>
-      <div class="actions">
-        <div class="action-left">
-          <label class="upload">＋ Upload image
-            <input id="imageInput" type="file"
-              accept="image/jpeg,image/png,image/webp" hidden
-              onchange="imageSelected(this)">
-          </label>
-          <button class="tool" type="button" onclick="generateImage()">🎨 Generate Image</button>
-        </div>
-        <button class="send" id="sendBtn" onclick="sendMessage()">Send ↑</button>
-      </div>
-      <p id="status"></p>
-    </div>
-    <footer>© 2026 ZAAKi AI. All rights reserved.</footer>
-  </main>
-</div>
-
-<div class="overlay" id="overlay" onclick="closeSettings()"></div>
-
-<aside class="settings-panel" id="settingsPanel">
-  <div class="settings-header">
-    <h2>Settings</h2>
-    <button class="icon-btn" onclick="closeSettings()">×</button>
-  </div>
-
-  <div class="setting-label">APPEARANCE</div>
-  <button class="setting-option" id="darkOption" onclick="setTheme('dark')">
-    <span>Dark mode</span><span id="darkCheck"></span>
-  </button>
-  <button class="setting-option" id="lightOption" onclick="setTheme('light')">
-    <span>Light mode</span><span id="lightCheck"></span>
-  </button>
-  <button class="setting-option" id="systemOption" onclick="setTheme('system')">
-    <span>◐ System default</span><span id="systemCheck"></span>
-  </button>
-
-  <div class="setting-label">ACCENT COLOR</div>
-  <div class="color-list">
-    <button class="color-dot" style="background:#1689ed" onclick="setAccent('#1689ed')" aria-label="Blue"></button>
-    <button class="color-dot" style="background:#8b5cf6" onclick="setAccent('#8b5cf6')" aria-label="Purple"></button>
-    <button class="color-dot" style="background:#16a34a" onclick="setAccent('#16a34a')" aria-label="Green"></button>
-    <button class="color-dot" style="background:#db2777" onclick="setAccent('#db2777')" aria-label="Pink"></button>
-    <button class="color-dot" style="background:#ea580c" onclick="setAccent('#ea580c')" aria-label="Orange"></button>
-    <button class="color-dot" style="background:#0891b2" onclick="setAccent('#0891b2')" aria-label="Cyan"></button>
-  </div>
-
-  <div class="setting-label">ABOUT</div>
-  <div style="color:var(--muted);font-size:13px;line-height:1.8">
-    ZAAKi AI<br>
-    Your AI assistant.<br>
-    Version 1.1
-  </div>
-</aside>
-
-<script>
 const API_URL = "https://zaaki-ai-brain-405e.zakirjaan811.workers.dev/";
 const STORAGE_KEY = "zaaki_ai_chats_v1";
 const THEME_KEY = "zaaki_ai_theme";
@@ -499,7 +17,11 @@ try {
 }
 
 function saveChats(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  } catch(e) {
+    console.error("Chat storage error:", e);
+  }
 }
 
 function createChat(){
@@ -527,6 +49,7 @@ function currentChat(){
 function openChat(id){
   activeChatId = id;
   renderAll();
+
   if(window.innerWidth <= 700){
     document.getElementById("sidebar").classList.add("hidden");
   }
@@ -534,10 +57,13 @@ function openChat(id){
 
 function deleteChat(id){
   if(!confirm("Delete this conversation?")) return;
+
   chats = chats.filter(c => c.id !== id);
+
   if(activeChatId === id){
     activeChatId = chats.length ? chats[0].id : null;
   }
+
   saveChats();
   renderAll();
 }
@@ -554,7 +80,8 @@ function renderHistory(){
     open.className = "history-open";
     open.textContent = chat.title || "New Chat";
     open.style.border = chat.id === activeChatId
-      ? "1px solid var(--accent)" : "1px solid transparent";
+      ? "1px solid var(--accent)"
+      : "1px solid transparent";
     open.onclick = () => openChat(chat.id);
 
     const del = document.createElement("button");
@@ -583,24 +110,28 @@ function makeMessage(role,text){
 
     const copy = document.createElement("button");
     copy.textContent = "▢ Copy";
+
     copy.onclick = async () => {
-      try{
+      try {
         await navigator.clipboard.writeText(text);
         copy.textContent = "✓ Copied";
         setTimeout(() => copy.textContent = "▢ Copy",1500);
-      }catch(e){
+      } catch(e) {
         copy.textContent = "Copy unavailable";
       }
     };
+
     tools.appendChild(copy);
     div.appendChild(tools);
   }
+
   return div;
 }
 
 function renderMessages(){
   const area = document.getElementById("messages");
   const welcome = document.getElementById("welcome");
+
   area.innerHTML = "";
 
   const chat = currentChat();
@@ -634,8 +165,9 @@ async function sendMessage(){
   const button = document.getElementById("sendBtn");
 
   const message = prompt.value.trim();
-  if(!message){
-    status.textContent = "Please enter a message.";
+
+  if(!message && !selectedImage){
+    status.textContent = "Please enter a message or select an image.";
     return;
   }
 
@@ -648,16 +180,22 @@ async function sendMessage(){
   const chat = currentChat();
   if(!chat) return;
 
-  chat.messages.push({role:"user",text:message});
+  const imageToSend = selectedImage;
+
+  const userText = message || "Please describe this image.";
+
+  chat.messages.push({role:"user",text:userText});
 
   if(chat.messages.filter(m => m.role === "user").length === 1){
-    chat.title = message.slice(0,35) + (message.length > 35 ? "..." : "");
+    chat.title = userText.slice(0,35) +
+      (userText.length > 35 ? "..." : "");
   }
 
   chat.updated = Date.now();
   saveChats();
 
-  addMessage("user",message);
+  addMessage("user",userText);
+
   prompt.value = "";
   renderHistory();
 
@@ -676,18 +214,34 @@ async function sendMessage(){
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
-        message:message,
+        message:userText,
         history:history,
-        image:selectedImage
+        image:imageToSend
       })
     });
 
-    const data = await response.json();
+    const raw = await response.text();
+    let data;
 
-    if(!response.ok) throw new Error(data.error || "AI request failed");
-    if(!data.reply) throw new Error("No AI response received");
+    try {
+      data = JSON.parse(raw);
+    } catch(e) {
+      throw new Error("Server returned an invalid response: " + raw.slice(0,150));
+    }
 
-    chat.messages.push({role:"assistant",text:data.reply});
+    if(!response.ok){
+      throw new Error(data.error || "AI request failed");
+    }
+
+    if(!data.reply){
+      throw new Error("No AI response received");
+    }
+
+    chat.messages.push({
+      role:"assistant",
+      text:data.reply
+    });
+
     chat.updated = Date.now();
     saveChats();
 
@@ -700,8 +254,10 @@ async function sendMessage(){
   } catch(error) {
     chat.messages.pop();
     saveChats();
+
     addMessage("assistant","Error: " + error.message);
     status.textContent = "Please check your internet or API connection.";
+
   } finally {
     isSending = false;
     button.disabled = false;
@@ -726,9 +282,9 @@ async function generateImage(){
   isSending = true;
   button.disabled = true;
   button.textContent = "Generating...";
-  status.textContent = "🎨 FLUX is creating your image...";
+  status.textContent = "🎨 Creating your image...";
 
-  try{
+  try {
     const response = await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -738,14 +294,21 @@ async function generateImage(){
       })
     });
 
-    const data = await response.json();
+    const raw = await response.text();
+    let data;
+
+    try {
+      data = JSON.parse(raw);
+    } catch(e) {
+      throw new Error("Invalid server response: " + raw.slice(0,150));
+    }
 
     if(!response.ok){
       throw new Error(data.error || "Image generation failed");
     }
 
     if(!data.image){
-      throw new Error("No image received from FLUX");
+      throw new Error("No image received from server");
     }
 
     const result = document.createElement("div");
@@ -766,16 +329,18 @@ async function generateImage(){
     download.textContent = "⬇ Download Image";
 
     result.append(title,img,download);
+
     document.getElementById("messages").appendChild(result);
     document.getElementById("messages").scrollTop =
       document.getElementById("messages").scrollHeight;
 
     document.getElementById("prompt").value = "";
-    status.textContent = "✅ Image generated successfully!";
+    status.textContent = "Image generated successfully!";
 
-  }catch(error){
+  } catch(error) {
     status.textContent = "Error: " + error.message;
-  }finally{
+
+  } finally {
     isSending = false;
     button.disabled = false;
     button.textContent = "Send ↑";
@@ -785,6 +350,7 @@ async function generateImage(){
 function imageSelected(input){
   const file = input.files && input.files[0];
   const status = document.getElementById("status");
+
   if(!file) return;
 
   const allowed = ["image/jpeg","image/png","image/webp"];
@@ -806,11 +372,11 @@ function imageSelected(input){
   const reader = new FileReader();
 
   reader.onload = function(){
-    const result = reader.result;
     selectedImage = {
       mimeType:file.type,
-      data:result.split(",")[1]
+      data:reader.result.split(",")[1]
     };
+
     status.textContent = "Image ready: " + file.name;
   };
 
@@ -823,10 +389,84 @@ function imageSelected(input){
 }
 
 function toggleSidebar(){
-  const sidebar = document.getElementById("sidebar");
-  sidebar.classList.toggle("hidden");
+  document.getElementById("sidebar").classList.toggle("hidden");
 }
 
 function openSettings(){
   document.getElementById("settingsPanel").classList.add("show");
-  document.getElementById("overlay").classList.add(
+  document.getElementById("overlay").classList.add("show");
+}
+
+function closeSettings(){
+  document.getElementById("settingsPanel").classList.remove("show");
+  document.getElementById("overlay").classList.remove("show");
+}
+
+function setTheme(theme){
+  localStorage.setItem(THEME_KEY,theme);
+  applyTheme();
+}
+
+function applyTheme(){
+  const theme = localStorage.getItem(THEME_KEY) || "dark";
+
+  document.body.classList.remove("light");
+
+  if(theme === "light"){
+    document.body.classList.add("light");
+  }
+
+  if(theme === "system"){
+    if(window.matchMedia &&
+       window.matchMedia("(prefers-color-scheme: light)").matches){
+      document.body.classList.add("light");
+    }
+  }
+
+  document.getElementById("darkOption").classList.toggle("active",theme === "dark");
+  document.getElementById("lightOption").classList.toggle("active",theme === "light");
+  document.getElementById("systemOption").classList.toggle("active",theme === "system");
+
+  document.getElementById("darkCheck").textContent = theme === "dark" ? "✓" : "";
+  document.getElementById("lightCheck").textContent = theme === "light" ? "✓" : "";
+  document.getElementById("systemCheck").textContent = theme === "system" ? "✓" : "";
+}
+
+function setAccent(color){
+  document.documentElement.style.setProperty("--accent",color);
+  localStorage.setItem(ACCENT_KEY,color);
+
+  document.querySelectorAll(".color-dot").forEach(dot => {
+    dot.classList.toggle(
+      "active",
+      dot.style.backgroundColor === color ||
+      dot.style.backgroundColor === color.toLowerCase()
+    );
+  });
+}
+
+function loadSettings(){
+  const theme = localStorage.getItem(THEME_KEY) || "dark";
+  const accent = localStorage.getItem(ACCENT_KEY) || "#1689ed";
+
+  localStorage.setItem(THEME_KEY,theme);
+  applyTheme();
+  setAccent(accent);
+}
+
+document.getElementById("prompt").addEventListener("keydown",function(e){
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+window.addEventListener("resize",function(){
+  if(window.innerWidth > 700){
+    document.getElementById("sidebar").classList.remove("hidden");
+  }
+});
+
+loadSettings();
+renderAll();
+    
