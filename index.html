@@ -445,7 +445,6 @@ async function sendMessage(){
     prompt.focus();
   }
 }
-
 async function generateImage(){
   const prompt = document.getElementById("prompt").value.trim();
   const status = document.getElementById("status");
@@ -585,4 +584,70 @@ function setTheme(theme){
 }
 
 function applyTheme(){
-  
+  const theme = localStorage.getItem(THEME_KEY) || "dark";
+
+  document.body.classList.remove("light");
+
+  if(theme === "light"){
+    document.body.classList.add("light");
+  }
+
+  if(theme === "system"){
+    if(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches){
+      document.body.classList.add("light");
+    }
+  }
+
+  document.getElementById("darkOption").classList.toggle("active",theme === "dark");
+  document.getElementById("lightOption").classList.toggle("active",theme === "light");
+  document.getElementById("systemOption").classList.toggle("active",theme === "system");
+
+  document.getElementById("darkCheck").textContent = theme === "dark" ? "✓" : "";
+  document.getElementById("lightCheck").textContent = theme === "light" ? "✓" : "";
+  document.getElementById("systemCheck").textContent = theme === "system" ? "✓" : "";
+}
+
+function setAccent(color){
+  document.documentElement.style.setProperty("--accent",color);
+  localStorage.setItem(ACCENT_KEY,color);
+
+  document.querySelectorAll(".color-dot").forEach(dot => {
+    dot.classList.toggle(
+      "active",
+      dot.style.backgroundColor === color ||
+      dot.style.backgroundColor === color.toLowerCase()
+    );
+  });
+}
+
+function loadSettings(){
+  const theme = localStorage.getItem(THEME_KEY) || "dark";
+  const accent = localStorage.getItem(ACCENT_KEY) || "#1689ed";
+
+  localStorage.setItem(THEME_KEY,theme);
+  applyTheme();
+  setAccent(accent);
+}
+
+document.getElementById("prompt").addEventListener("keydown",function(e){
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+window.addEventListener("resize",function(){
+  if(window.innerWidth > 700){
+    document.getElementById("sidebar").classList.remove("hidden");
+  }
+});
+
+if(chats.length){
+  activeChatId = chats[0].id;
+}
+
+loadSettings();
+renderAll();
+</script>
+</body>
+</html>
