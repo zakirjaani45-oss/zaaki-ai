@@ -632,7 +632,11 @@ async function sendMessage(){
   const history=chat.messages
    .slice(0,-1)
    .filter(m=>m.role==="user"||m.role==="assistant")
-   .map(m=>({role:m.role,content:m.content}));
+   .slice(-20)
+   .map(m=>({
+      role:m.role==="assistant"?"model":"user",
+      parts:[{text:m.content||""}]
+   }));
 
   const response=await fetch(API_URL,{
    method:"POST",
